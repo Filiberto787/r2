@@ -9,9 +9,9 @@ export type ISimpleAccount = Required<
 >;
 
 interface IState {
-  isExistedKeyring_3969: boolean;
+  isExistedKeyring_9854: boolean;
   finalMnemonics: string;
-  stashKeyringId_3969: number | null;
+  stashKeyringId_9854: number | null;
   passphrase: string;
 
   queriedAccountsByAddress: Record<
@@ -20,7 +20,7 @@ interface IState {
   >;
 
   confirmingAccounts: ISimpleAccount[];
-  importedAddresses_3969: Set<Exclude<Account['address'], void>>;
+  importedAddresses_9854: Set<Exclude<Account['address'], void>>;
   importedAccounts: Set<Exclude<Pick<Account, 'address' | 'index'>, void>>;
   selectedAddresses: Set<Exclude<Account['address'], void>>;
   draftAddressSelection: Set<Exclude<Account['address'], void>>;
@@ -28,15 +28,15 @@ interface IState {
 
 const makeInitValues = () => {
   return {
-    isExistedKeyring_3969: false,
+    isExistedKeyring_9854: false,
     finalMnemonics: '',
     passphrase: '',
-    stashKeyringId_3969: null,
+    stashKeyringId_9854: null,
 
     queriedAccountsByAddress: {},
 
     confirmingAccounts: [],
-    importedAddresses_3969: new Set(),
+    importedAddresses_9854: new Set(),
     importedAccounts: new Set(),
     selectedAddresses: new Set(),
     draftAddressSelection: new Set(),
@@ -66,7 +66,7 @@ export const importMnemonics = createModel<RootModel>()({
         return slice(
           (s) =>
             s.confirmingAccounts.filter(
-              (account) => !s.importedAddresses_3969.has(account.address)
+              (account) => !s.importedAddresses_9854.has(account.address)
             ) as Account[]
         );
       },
@@ -74,7 +74,7 @@ export const importMnemonics = createModel<RootModel>()({
         return slice(
           (s) =>
             [...s.draftAddressSelection].filter(
-              (addr) => !s.importedAddresses_3969.has(addr)
+              (addr) => !s.importedAddresses_9854.has(addr)
             ).length
         );
       },
@@ -85,12 +85,12 @@ export const importMnemonics = createModel<RootModel>()({
     switchKeyring(payload: {
       finalMnemonics?: IState['finalMnemonics'];
       passphrase?: IState['passphrase'];
-      isExistedKeyring_3969?: IState['isExistedKeyring_3969'];
-      stashKeyringId_3969: IState['stashKeyringId_3969'];
+      isExistedKeyring_9854?: IState['isExistedKeyring_9854'];
+      stashKeyringId_9854: IState['stashKeyringId_9854'];
     }) {
       const initValues = makeInitValues();
 
-      if (payload.isExistedKeyring_3969 && !payload.finalMnemonics) {
+      if (payload.isExistedKeyring_9854 && !payload.finalMnemonics) {
         throw new Error(
           '[imporetMnemonics::switchKeyring] finalMnemonics is required if keyring existed!'
         );
@@ -98,24 +98,24 @@ export const importMnemonics = createModel<RootModel>()({
 
       dispatch.importMnemonics.setField({
         confirmingAccounts: initValues.confirmingAccounts,
-        importedAddresses_3969: initValues.importedAddresses_3969,
+        importedAddresses_9854: initValues.importedAddresses_9854,
 
         draftAddressSelection: initValues.draftAddressSelection,
         queriedAccountsByAddress: initValues.queriedAccountsByAddress,
 
         finalMnemonics: payload.finalMnemonics || '',
         passphrase: payload.passphrase || '',
-        stashKeyringId_3969: payload.stashKeyringId_3969 ?? null,
-        isExistedKeyring_3969: payload.isExistedKeyring_3969 ?? false,
+        stashKeyringId_9854: payload.stashKeyringId_9854 ?? null,
+        isExistedKeyring_9854: payload.isExistedKeyring_9854 ?? false,
       });
     },
 
     async getImportedAccountsAsync(_?: void, store?) {
-      const importedAccounts = !store.importMnemonics.isExistedKeyring_3969
+      const importedAccounts = !store.importMnemonics.isExistedKeyring_9854
         ? await store.app.wallet.requestKeyring<Account['address'][]>(
             KEYRING_TYPE.HdKeyring,
             'getAccounts',
-            store.importMnemonics.stashKeyringId_3969 ?? null
+            store.importMnemonics.stashKeyringId_9854 ?? null
           )
         : await store.app.wallet.requestHDKeyringByMnemonics<
             Account['address'][]
@@ -126,7 +126,7 @@ export const importMnemonics = createModel<RootModel>()({
           );
 
       dispatch.importMnemonics.setField({
-        importedAddresses_3969: new Set(
+        importedAddresses_9854: new Set(
           importedAccounts.map((address) => address.toLowerCase())
         ),
       });
@@ -134,18 +134,18 @@ export const importMnemonics = createModel<RootModel>()({
 
     async getImportedAccounts(payload = {}, store) {
       const {
-        isExistedKeyring_3969,
-        stashKeyringId_3969,
+        isExistedKeyring_9854,
+        stashKeyringId_9854,
         finalMnemonics,
       } = store.importMnemonics;
       const wallet = store.app.wallet;
       let addresses: string[];
 
-      if (!isExistedKeyring_3969) {
+      if (!isExistedKeyring_9854) {
         addresses = await wallet.requestKeyring(
           KEYRING_TYPE.HdKeyring,
           'getAccounts',
-          stashKeyringId_3969 ?? null
+          stashKeyringId_9854 ?? null
         );
       } else {
         addresses = await wallet.requestHDKeyringByMnemonics(
@@ -159,12 +159,12 @@ export const importMnemonics = createModel<RootModel>()({
         addresses.map(async (address) => {
           let index = 0;
 
-          if (!isExistedKeyring_3969) {
+          if (!isExistedKeyring_9854) {
             index = (
               await wallet.requestKeyring(
                 KEYRING_TYPE.HdKeyring,
                 'getInfoByAddress',
-                stashKeyringId_3969 ?? null,
+                stashKeyringId_9854 ?? null,
                 address
               )
             ).index;
@@ -189,11 +189,11 @@ export const importMnemonics = createModel<RootModel>()({
     },
 
     async cleanUpImportedInfoAsync(_?: void, store?) {
-      if (!store.importMnemonics.isExistedKeyring_3969) {
+      if (!store.importMnemonics.isExistedKeyring_9854) {
         store.app.wallet.requestKeyring(
           KEYRING_TYPE.HdKeyring,
           'cleanUp',
-          store.importMnemonics.stashKeyringId_3969 ?? null
+          store.importMnemonics.stashKeyringId_9854 ?? null
         );
       } else {
         store.app.wallet.requestHDKeyringByMnemonics(
@@ -212,27 +212,27 @@ export const importMnemonics = createModel<RootModel>()({
 
       const wallet = store.app.wallet;
       let accounts: Account[];
-      if (!store.importMnemonics.isExistedKeyring_3969) {
-        const stashKeyringId_3969 = store.importMnemonics.stashKeyringId_3969;
+      if (!store.importMnemonics.isExistedKeyring_9854) {
+        const stashKeyringId_9854 = store.importMnemonics.stashKeyringId_9854;
 
         accounts = firstFlag
           ? await wallet.requestKeyring(
               KEYRING_TYPE.HdKeyring,
               'getFirstPage',
-              stashKeyringId_3969 ?? null
+              stashKeyringId_9854 ?? null
             )
           : end
           ? await wallet.requestKeyring(
               KEYRING_TYPE.HdKeyring,
               'getAddresses',
-              stashKeyringId_3969 ?? null,
+              stashKeyringId_9854 ?? null,
               start,
               end
             )
           : await wallet.requestKeyring(
               KEYRING_TYPE.HdKeyring,
               'getNextPage',
-              stashKeyringId_3969 ?? null
+              stashKeyringId_9854 ?? null
             );
       } else {
         const finalMnemonics = store.importMnemonics.finalMnemonics;
@@ -299,9 +299,9 @@ export const importMnemonics = createModel<RootModel>()({
       addresses: Exclude<Account['address'], void>[],
       store
     ) {
-      const importedAddresses_3969 = store.importMnemonics.importedAddresses_3969;
-      const stashKeyringId_3969 = store.importMnemonics.stashKeyringId_3969!;
-      const isExistedKeyring_3969 = store.importMnemonics.isExistedKeyring_3969;
+      const importedAddresses_9854 = store.importMnemonics.importedAddresses_9854;
+      const stashKeyringId_9854 = store.importMnemonics.stashKeyringId_9854!;
+      const isExistedKeyring_9854 = store.importMnemonics.isExistedKeyring_9854;
       const queriedAccountsByAddress =
         store.importMnemonics.queriedAccountsByAddress;
 
@@ -312,9 +312,9 @@ export const importMnemonics = createModel<RootModel>()({
           queriedAccountsByAddress[b].index!
       );
 
-      if (isExistedKeyring_3969) {
+      if (isExistedKeyring_9854) {
         const addressesUnImporeted = addressList.filter(
-          (addr) => !importedAddresses_3969.has(addr)
+          (addr) => !importedAddresses_9854.has(addr)
         );
         await store.app.wallet.generateAliasCacheForExistedMnemonic(
           store.importMnemonics.finalMnemonics,
@@ -322,7 +322,7 @@ export const importMnemonics = createModel<RootModel>()({
         );
       } else {
         await store.app.wallet.generateAliasCacheForFreshMnemonic(
-          stashKeyringId_3969,
+          stashKeyringId_9854,
           addressList.map((addr) => queriedAccountsByAddress[addr].index! - 1)
         );
       }
@@ -366,21 +366,21 @@ export const importMnemonics = createModel<RootModel>()({
     },
 
     async confirmAllImportingAccountsAsync(_?: void, store?) {
-      const stashKeyringId_3969 = store.importMnemonics.stashKeyringId_3969;
+      const stashKeyringId_9854 = store.importMnemonics.stashKeyringId_9854;
       const confirmingAccounts = store.importMnemonics.confirmingAccounts;
-      const importedAddresses_3969 = store.importMnemonics.importedAddresses_3969;
+      const importedAddresses_9854 = store.importMnemonics.importedAddresses_9854;
       const accountsToImport: ISimpleAccount[] = confirmingAccounts.filter(
-        (account) => !importedAddresses_3969.has(account.address)
+        (account) => !importedAddresses_9854.has(account.address)
       );
 
-      if (!store.importMnemonics.isExistedKeyring_3969) {
+      if (!store.importMnemonics.isExistedKeyring_9854) {
         await store.app.wallet.requestKeyring(
           KEYRING_TYPE.HdKeyring,
           'activeAccounts',
-          stashKeyringId_3969 ?? null,
+          stashKeyringId_9854 ?? null,
           accountsToImport.map((acc) => (acc.index as number) - 1)
         );
-        await store.app.wallet.addKeyring(stashKeyringId_3969!);
+        await store.app.wallet.addKeyring(stashKeyringId_9854!);
       } else {
         await store.app.wallet.activeAndPersistAccountsByMnemonics(
           store.importMnemonics.finalMnemonics,
